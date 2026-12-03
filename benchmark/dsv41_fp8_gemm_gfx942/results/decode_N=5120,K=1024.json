@@ -1,0 +1,533 @@
+{
+ "N": 5120,
+ "K": 1024,
+ "mode": "decode",
+ "device": "AMD Instinct MI325X",
+ "default": {
+  "1": {
+   "us": 17.289299964904785,
+   "ok": true,
+   "err": 0.0022724384907633066
+  },
+  "2": {
+   "us": 17.814090251922607,
+   "ok": true,
+   "err": 0.0019626421853899956
+  },
+  "4": {
+   "us": 17.75760054588318,
+   "ok": true,
+   "err": 0.0020283355843275785
+  },
+  "8": {
+   "us": 18.829619884490967,
+   "ok": true,
+   "err": 0.002463707933202386
+  },
+  "16": {
+   "us": 20.883519649505615,
+   "ok": true,
+   "err": 0.0030774653423577547
+  },
+  "24": {
+   "us": 20.864288806915283,
+   "ok": true,
+   "err": 0.003215030301362276
+  },
+  "32": {
+   "us": 21.075398921966553,
+   "ok": true,
+   "err": 0.0027009928598999977
+  },
+  "48": {
+   "us": 21.201190948486328,
+   "ok": true,
+   "err": 0.0029503931291401386
+  }
+ },
+ "best": {
+  "1": {
+   "family": "orig",
+   "us": 5.246719717979431,
+   "cfg": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 16,
+    "BLOCK_SIZE_K": 32,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 1,
+    "num_stages": 2,
+    "waves_per_eu": 2
+   },
+   "ok": true,
+   "err": 0.0022724384907633066
+  },
+  "2": {
+   "family": "orig",
+   "us": 5.450230240821838,
+   "cfg": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 16,
+    "BLOCK_SIZE_K": 32,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 1,
+    "num_stages": 1,
+    "waves_per_eu": 2
+   },
+   "ok": true,
+   "err": 0.0019626421853899956
+  },
+  "4": {
+   "family": "orig",
+   "us": 5.504710078239441,
+   "cfg": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 16,
+    "BLOCK_SIZE_K": 32,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 1,
+    "num_stages": 1,
+    "waves_per_eu": 2
+   },
+   "ok": true,
+   "err": 0.0020283355843275785
+  },
+  "8": {
+   "family": "orig",
+   "us": 5.527139902114868,
+   "cfg": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 16,
+    "BLOCK_SIZE_K": 32,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 1,
+    "num_stages": 1,
+    "waves_per_eu": 2
+   },
+   "ok": true,
+   "err": 0.002463707933202386
+  },
+  "16": {
+   "family": "orig",
+   "us": 5.6529301404953,
+   "cfg": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 16,
+    "BLOCK_SIZE_K": 32,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 1,
+    "num_stages": 1,
+    "waves_per_eu": 0
+   },
+   "ok": true,
+   "err": 0.0030774653423577547
+  },
+  "24": {
+   "family": "orig",
+   "us": 6.898810267448425,
+   "cfg": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 16,
+    "BLOCK_SIZE_K": 32,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 1,
+    "num_stages": 1,
+    "waves_per_eu": 0
+   },
+   "ok": true,
+   "err": 0.003215030301362276
+  },
+  "32": {
+   "family": "orig",
+   "us": 7.080280184745789,
+   "cfg": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 16,
+    "BLOCK_SIZE_K": 32,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 1,
+    "num_stages": 1,
+    "waves_per_eu": 0
+   },
+   "ok": true,
+   "err": 0.0027009928598999977
+  },
+  "48": {
+   "family": "orig",
+   "us": 8.800879716873169,
+   "cfg": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 16,
+    "BLOCK_SIZE_K": 32,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 1,
+    "num_stages": 1,
+    "waves_per_eu": 0
+   },
+   "ok": true,
+   "err": 0.0029503931291401386
+  }
+ },
+ "best_by_family": {
+  "1": {
+   "orig": {
+    "us": 5.246719717979431,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 2,
+     "waves_per_eu": 2
+    },
+    "ok": true,
+    "err": 0.0022724384907633066
+   },
+   "hopper": {
+    "us": 5.556790232658386,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 128,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 2,
+     "num_stages": 2,
+     "waves_per_eu": 2,
+     "SPLIT_K": 16
+    },
+    "ok": true,
+    "err": 0.0022724384907633066
+   },
+   "dq": {
+    "us": 10.150929689407349,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 32,
+     "BLOCK_SIZE_K": 128,
+     "num_warps": 2,
+     "num_stages": 1,
+     "waves_per_eu": 2,
+     "SPLIT_K": 8
+    },
+    "ok": true,
+    "err": 0.0022724384907633066
+   }
+  },
+  "2": {
+   "orig": {
+    "us": 5.450230240821838,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 1,
+     "waves_per_eu": 2
+    },
+    "ok": true,
+    "err": 0.0019626421853899956
+   },
+   "hopper": {
+    "us": 5.755490064620972,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 128,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 2,
+     "num_stages": 2,
+     "waves_per_eu": 2,
+     "SPLIT_K": 16
+    },
+    "ok": true,
+    "err": 0.0019626421853899956
+   },
+   "dq": {
+    "us": 10.413320064544678,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 32,
+     "BLOCK_SIZE_K": 128,
+     "num_warps": 2,
+     "num_stages": 1,
+     "waves_per_eu": 2,
+     "SPLIT_K": 8
+    },
+    "ok": true,
+    "err": 0.0019626421853899956
+   }
+  },
+  "4": {
+   "orig": {
+    "us": 5.504710078239441,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 1,
+     "waves_per_eu": 2
+    },
+    "ok": true,
+    "err": 0.0020283355843275785
+   },
+   "hopper": {
+    "us": 5.989440083503723,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 2,
+     "waves_per_eu": 2,
+     "SPLIT_K": 4
+    },
+    "ok": true,
+    "err": 0.0020283355843275785
+   },
+   "dq": {
+    "us": 10.703359842300415,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 32,
+     "BLOCK_SIZE_K": 128,
+     "num_warps": 2,
+     "num_stages": 1,
+     "waves_per_eu": 2,
+     "SPLIT_K": 8
+    },
+    "ok": true,
+    "err": 0.0020283355843275785
+   }
+  },
+  "8": {
+   "orig": {
+    "us": 5.527139902114868,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 1,
+     "waves_per_eu": 2
+    },
+    "ok": true,
+    "err": 0.002463707933202386
+   },
+   "hopper": {
+    "us": 6.416490077972412,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 2,
+     "waves_per_eu": 2,
+     "SPLIT_K": 8
+    },
+    "ok": true,
+    "err": 0.002463707933202386
+   },
+   "dq": {
+    "us": 11.577880382537842,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 32,
+     "BLOCK_SIZE_K": 128,
+     "num_warps": 2,
+     "num_stages": 1,
+     "waves_per_eu": 2,
+     "SPLIT_K": 8
+    },
+    "ok": true,
+    "err": 0.002463707933202386
+   }
+  },
+  "16": {
+   "orig": {
+    "us": 5.6529301404953,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 1,
+     "waves_per_eu": 0
+    },
+    "ok": true,
+    "err": 0.0030774653423577547
+   },
+   "hopper": {
+    "us": 6.946889758110046,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 2,
+     "waves_per_eu": 2,
+     "SPLIT_K": 4
+    },
+    "ok": true,
+    "err": 0.0030774653423577547
+   },
+   "dq": {
+    "us": 13.576099872589111,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 128,
+     "num_warps": 4,
+     "num_stages": 1,
+     "waves_per_eu": 2,
+     "SPLIT_K": 8
+    },
+    "ok": true,
+    "err": 0.0030774653423577547
+   }
+  },
+  "24": {
+   "orig": {
+    "us": 6.898810267448425,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 1,
+     "waves_per_eu": 0
+    },
+    "ok": true,
+    "err": 0.003215030301362276
+   },
+   "hopper": {
+    "us": 8.274499773979187,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 2,
+     "waves_per_eu": 0,
+     "SPLIT_K": 4
+    },
+    "ok": true,
+    "err": 0.003215030301362276
+   },
+   "dq": {
+    "us": 18.14458966255188,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 128,
+     "num_warps": 4,
+     "num_stages": 1,
+     "waves_per_eu": 2,
+     "SPLIT_K": 8
+    },
+    "ok": true,
+    "err": 0.003215030301362276
+   }
+  },
+  "32": {
+   "orig": {
+    "us": 7.080280184745789,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 1,
+     "waves_per_eu": 0
+    },
+    "ok": true,
+    "err": 0.0027009928598999977
+   },
+   "hopper": {
+    "us": 8.568140268325806,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 2,
+     "waves_per_eu": 0,
+     "SPLIT_K": 4
+    },
+    "ok": true,
+    "err": 0.0027009928598999977
+   },
+   "dq": {
+    "us": 19.344810247421265,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 128,
+     "num_warps": 4,
+     "num_stages": 1,
+     "waves_per_eu": 0,
+     "SPLIT_K": 8
+    },
+    "ok": true,
+    "err": 0.0027009928598999977
+   }
+  },
+  "48": {
+   "orig": {
+    "us": 8.800879716873169,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 16,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 1,
+     "waves_per_eu": 0
+    },
+    "ok": true,
+    "err": 0.0029503931291401386
+   },
+   "hopper": {
+    "us": 9.667400121688843,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 32,
+     "GROUP_SIZE_M": 1,
+     "num_warps": 1,
+     "num_stages": 2,
+     "waves_per_eu": 2,
+     "SPLIT_K": 2
+    },
+    "ok": true,
+    "err": 0.0029503931291401386
+   },
+   "dq": {
+    "us": 23.529930114746094,
+    "cfg": {
+     "BLOCK_SIZE_M": 16,
+     "BLOCK_SIZE_N": 64,
+     "BLOCK_SIZE_K": 128,
+     "num_warps": 4,
+     "num_stages": 1,
+     "waves_per_eu": 2,
+     "SPLIT_K": 2
+    },
+    "ok": true,
+    "err": 0.0029503931291401386
+   }
+  }
+ },
+ "bf16": {}
+}
