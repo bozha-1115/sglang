@@ -921,11 +921,16 @@ class Fp8LinearMethod(LinearMethodBase):
                     block_quant_dequant(weight, weight_scale, [32, 32], torch.bfloat16),
                     persistent=False,
                 )
+                cache_name, cache_env = (
+                    ("ROCm", "SGLANG_OPT_HIP_BLOCK_FP8_BF16")
+                    if _is_fp8_fnuz
+                    else ("Hopper", "SGLANG_OPT_HOPPER_BLOCK_FP8_BF16")
+                )
                 layer._derived_weight_cache_error = (
-                    "Online weight updates are not supported while Hopper FP8 "
-                    "BF16 weight caches are active: captured CUDA graphs retain "
-                    "these derived weights. Restart with "
-                    "SGLANG_OPT_HOPPER_BLOCK_FP8_BF16=0 to allow online updates."
+                    f"Online weight updates are not supported while {cache_name} "
+                    "FP8 BF16 weight caches are active: captured CUDA graphs "
+                    f"retain these derived weights. Restart with {cache_env}=0 "
+                    "to allow online updates."
                 )
         if self.block_fp8_as_mxfp8:
             self._prepare_block_fp8_as_mxfp8(layer)
