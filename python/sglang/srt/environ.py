@@ -1230,6 +1230,12 @@ class Envs:
     # Cache BF16 expansions of Hopper group32 FP8 weights for larger GEMMs.
     # Disable to save the additional weight memory or allow online updates.
     SGLANG_OPT_HOPPER_BLOCK_FP8_BF16 = EnvBool(True)
+    # Same BF16 weight cache on ROCm fnuz GPUs (gfx942); opt-in because it costs
+    # an extra BF16 copy of every group32 FP8 linear weight.
+    SGLANG_OPT_HIP_BLOCK_FP8_BF16 = EnvBool(False)
+    # ROCm UE8M0 group quant: pack many small groups per Triton program
+    # (bit-identical output). Set 0 to fall back to one group per program.
+    SGLANG_OPT_HIP_MULTI_GROUP_QUANT = EnvBool(True)
     SGLANG_MOE_NVFP4_DISPATCH = EnvBool(False)
     SGLANG_NVFP4_CKPT_FP8_GEMM_IN_ATTN = EnvBool(False)
     SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE = EnvBool(False)

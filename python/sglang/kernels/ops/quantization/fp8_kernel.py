@@ -225,6 +225,50 @@ def _per_token_group_quant_8bit_colmajor(
     tl.store(y_s_ptr, y_s)
 
 
+@triton.jit
+def _per_token_group_quant_8bit_colmajor_multi(
+    y_ptr,
+    y_q_ptr,
+    y_s_ptr,
+    num_groups,
+    blocks_per_row,
+    y_s_col_stride,
+    y_s_row_stride,
+    eps,
+    bit8_min,
+    bit8_max,
+    GROUP_SIZE: tl.constexpr,
+    BLOCK: tl.constexpr,
+    GROUPS_PER_PROG: tl.constexpr,
+    SCALE_UE8M0: tl.constexpr,
+):
+    """Same math as _per_token_group_quant_8bit_colmajor, but each program
+    handles GROUPS_PER_PROG consecutive groups instead of one. With group_size
+    32 the one-group-per-program launch is dominated by scheduling overhead
+    (one 64-byte group per workgroup)."""
+    g = tl.program_id(0).to(tl.int64) * GROUPS_PER_PROG + tl.arange(0, GROUPS_PER_PROG)
+    g_mask = g < num_groups
+    cols = tl.arange(0, BLOCK)
+    mask = g_mask[:, None] & (cols[None, :] < GROUP_SIZE)
+    offs = g[:, None] * GROUP_SIZE + cols[None, :]
+
+    y = tl.load(y_ptr + offs, mask=mask, other=0.0).to(tl.float32)
+    _absmax = tl.maximum(tl.max(tl.abs(y), axis=1), eps)
+    y_s = _absmax / bit8_max
+    if SCALE_UE8M0:
+        y_s = tl.exp2(tl.ceil(tl.log2(tl.abs(y_s))))
+    y_q = tl.clamp(y / y_s[:, None], bit8_min, bit8_max).to(y_q_ptr.dtype.element_ty)
+    tl.store(y_q_ptr + offs, y_q, mask=mask)
+
+    scale_col = g % blocks_per_row
+    scale_row = g // blocks_per_row
+    tl.store(
+        y_s_ptr + scale_col * y_s_col_stride + scale_row * y_s_row_stride,
+        y_s,
+        mask=g_mask,
+    )
+
+
 def _per_token_group_quant_8bit_raw(
     x: torch.Tensor,
     group_size: int,
@@ -450,6 +494,36 @@ def _run_per_token_group_quant_8bit_kernel(
         # back into this function, which recurses until the stack runs out.
         _yc_m = x.numel() // group_size
         _yc_block = triton.next_power_of_2(group_size)
+        if (
+            envs.SGLANG_OPT_HIP_MULTI_GROUP_QUANT.get()
+            and _yc_block == group_size
+            and group_size <= 128
+            and x.shape[1] % group_size == 0
+        ):
+            # Small groups (e.g. DeepSeek-V4.1 group 32): pack many groups per
+            # program. Bit-identical to the one-group-per-program kernel below.
+            _yc_gpp = 4096 // group_size if _yc_m >= 4096 else 512 // group_size
+            _per_token_group_quant_8bit_colmajor_multi[
+                (triton.cdiv(_yc_m, _yc_gpp),)
+            ](
+                x,
+                x_q,
+                x_s,
+                _yc_m,
+                x.shape[1] // group_size,
+                x_s.stride(1),
+                x_s.stride(0),
+                eps,
+                bit8_min=fp8_min,
+                bit8_max=fp8_max,
+                GROUP_SIZE=group_size,
+                BLOCK=_yc_block,
+                GROUPS_PER_PROG=_yc_gpp,
+                SCALE_UE8M0=True,
+                num_warps=4,
+                num_stages=1,
+            )
+            return
         _per_token_group_quant_8bit_colmajor[(_yc_m,)](
             x,
             x_q,

@@ -821,7 +821,10 @@ def w8a8_block_fp8_matmul_triton(
 
     # Split-K accumulates K in SPLIT_K separate fp32 partials, so its results
     # do not match the single-accumulator kernels bit-for-bit.
-    hopper_tuned = get_platform().is_sm90 and (
+    # The split-K kernel is plain Triton; gfx942 tuned configs (e.g. DeepSeek-V4.1
+    # block 32x32 decode shapes) opt into it via SPLIT_K, since the default kernel
+    # leaves most CUs idle when M is small and BLOCK_SIZE_K is capped at block_k.
+    hopper_tuned = (get_platform().is_sm90 or (_is_hip and not _is_gfx1250)) and (
         config.get("SWAP_AB", False) or config.get("SPLIT_K", 1) > 1
     )
     if hopper_tuned:
