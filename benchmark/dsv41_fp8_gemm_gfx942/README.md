@@ -27,13 +27,35 @@ prefill M=8192（开 BF16 缓存）：6.2–7.6x（5120x288 为 3.5x）。全部
 
 A/B 脚本会切换 `/opt/sglang` 的版本，而 `a512ebfa26` 中没有本目录，因此**不能在 `/opt/sglang` 里运行这些脚本**；`/opt/sglang` 有未提交改动时脚本拒绝运行，结束或中断后切回本分支。
 
+### 调参与单卡校验
 ```bash
 bash run_all.sh                                  # 调参（8 卡约 8 分钟），写 results/
 python3 -I gen_configs.py results configs        # 生成 JSON，复制到 python/sglang/kernels/ops/gemm/configs/
 python3 -I verify_sglang_path.py; python3 -I verify_quant.py   # 单卡正确性 + 前后对比
-VARIANTS="base opt opt_bf16" N=32 bash e2e_ab.sh # 端到端性能 A/B（约 1 小时）→ $OUT_ROOT/e2e/<时间>/
-bash acc/acc_ab.sh                               # 精度 A/B（每变体约 20 分钟）→ $OUT_ROOT/acc/runs/<时间>/
-GSM_ONLY=1 GSM_REPEATS=3 bash acc/acc_ab.sh      # 只重复 GSM8K，估计运行间波动
+```
+
+### 两种性能测试（互相独立，共用 `common.sh` 的版本切换与启停服务）
+| 用法 | 入口 | 默认内容 | 时长 | 输出（`$OUT_ROOT/...`） |
+|---|---|---|---|---|
+| **常规对比测试**：做完优化后看前后差异 | `e2e_ab.sh` | base / opt / opt_bf16，5 个代表场景，每场景 32 请求，opt_bf16 上抓 trace | 约 1 小时 | `e2e/<时间>/compare.md`（对比表） |
+| **全量性能测试**：出完整性能表 | `full_matrix.sh` | 只测 opt_bf16，36 场景（32K/64K/128K × 512/1K/2K × cache 0/30/60/90%），每场景 64 请求 | 约 2.5 小时/变体 | `full/<时间>/matrix_<变体>_summary.{md,csv}` |
+
+```bash
+bash e2e_ab.sh                                                  # 常规对比
+VARIANTS="base opt_bf16" N=64 SCENARIOS="131072/512,1024/0,0.3" bash e2e_ab.sh
+bash full_matrix.sh                                             # 全量，只测 opt_bf16
+VARIANTS="base opt_bf16" bash full_matrix.sh                    # 全量 + 原版对照（约 6 小时），另出 compare.md
+OUT=<已有 full 输出目录> bash full_matrix.sh                     # 中断后续跑，已完成场景跳过
+PREFILL_COL=1 bash full_matrix.sh                               # 汇总表加“实际 prefill tok/s”列
+python3 -I compare_variants.py <输出目录> res|matrix             # 手动生成对比表
+```
+- `SCENARIOS`：空格分隔的若干组 `ISL/OSL/CACHE`，组内逗号列多个值取笛卡尔积，同组共用一次长度预热。
+- 变体：`base`=`a512ebfa26`，`opt`=本分支，`opt_bf16`=本分支 + `SGLANG_OPT_HIP_BLOCK_FP8_BF16=1`。
+
+### 精度对比测试
+```bash
+bash acc/acc_ab.sh                               # 每变体：logprob 探针 ×2、GSM8K 1319 题、MGSM-en 250 题（约 20 分钟/变体）
+GSM_ONLY=1 GSM_REPEATS=3 bash acc/acc_ab.sh      # 只重复 GSM8K，估计运行间波动；GSM_NUM 可限制题数
 ```
 - 基础提交 `a512ebfa26` 位于 AFDEAPAC/sglang 的 `dsv4.1-flash-ptpc-20261116` 分支；A/B 的 base 按提交号检出，不随该分支移动。
 - 依赖容器内路径：`/root/workspace/bench`（服务启动脚本 `launch_server_vllm_like.sh`、`sanity.sh`、压测数据集，**未包含在本仓库**）、
