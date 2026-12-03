@@ -1,19 +1,22 @@
 #!/bin/bash
 # FP8 GEMM 优化端到端 A/B：base / opt / opt_bf16 三个变体依次起服务、sanity、跑子矩阵，最后抓 trace。
-#   base     : 移走 6 个调参 JSON + SGLANG_OPT_HIP_MULTI_GROUP_QUANT=0（等价于未打补丁的代码路径）
-#   opt      : 补丁默认行为（调参 JSON + split-K + 多 group 量化）
+#   base     : /opt/sglang 检出 $BASE_REF（原版 a512ebfa26）
+#   opt      : 检出 $OPT_REF（优化分支）
 #   opt_bf16 : opt + SGLANG_OPT_HIP_BLOCK_FP8_BF16=1（prefill BF16 权重缓存）
 # 用法: VARIANTS="base opt opt_bf16" N=32 bash e2e_ab.sh
 D=$(cd "$(dirname "$0")" && pwd)
 BENCH=/root/workspace/bench
-CFG=/opt/sglang/python/sglang/kernels/ops/gemm/configs
-STASH=$D/configs_stash
+SGL=/opt/sglang  # 运行用的 SGLang（源码安装）；脚本会切换它的版本，所以本脚本不能放在 $SGL 里运行
+OUT_ROOT=${OUT_ROOT:-/root/workspace/fp8_gemm_tune}  # 测试输出与数据（不进 git）
+BASE_REF=${BASE_REF:-a512ebfa2615b979c31c455af5d4817669c9105c}  # 原版 a512ebfa26（按提交号，不随分支移动）
+OPT_REF=${OPT_REF:-dsv41-flash-gfx942-fp8-gemm}
+[ -z "$(git -C $SGL status --porcelain)" ] || { echo "!! $SGL 有未提交改动，拒绝切换分支"; exit 1; }
 VARIANTS=${VARIANTS:-"base opt opt_bf16"}
 N=${N:-32}
-OUT=$D/e2e/$(date +%Y%m%d_%H%M%S); mkdir -p $OUT $STASH
+OUT=$OUT_ROOT/e2e/$(date +%Y%m%d_%H%M%S); mkdir -p $OUT
 URL=http://127.0.0.1:30000
 
-restore_cfg() { mv $STASH/*.json $CFG/ 2>/dev/null; true; }
+restore_cfg() { git -C $SGL checkout -q --detach $OPT_REF; }  # 结束/中断时回到优化分支
 trap 'restore_cfg; [ -n "$SPID" ] && kill -- -$SPID 2>/dev/null' EXIT
 
 stop_server() {
@@ -24,15 +27,13 @@ stop_server() {
 
 for V in $VARIANTS; do
   echo "######## [$(date +%T)] variant=$V"
-  restore_cfg
   ENVS=()
   case $V in
-    base) mv $CFG/*"AMD_Instinct_MI325X,dtype=fp8_w8a8,block_shape=[32, 32].json" $STASH/ 2>/dev/null
-          for f in $D/configs/*.json; do [ -f "$CFG/$(basename "$f")" ] && echo "!! config still present"; done
-          ENVS=(SGLANG_OPT_HIP_MULTI_GROUP_QUANT=0) ;;
-    opt) ;;
-    opt_bf16) ENVS=(SGLANG_OPT_HIP_BLOCK_FP8_BF16=1) ;;
+    base) git -C $SGL checkout -q --detach $BASE_REF ;;
+    opt) git -C $SGL checkout -q --detach $OPT_REF ;;
+    opt_bf16) git -C $SGL checkout -q --detach $OPT_REF; ENVS=(SGLANG_OPT_HIP_BLOCK_FP8_BF16=1) ;;
   esac
+  echo "-- sglang: $(git -C $SGL rev-parse --abbrev-ref HEAD) $(git -C $SGL log -1 --format=%h)"
   LOG=$OUT/server_$V.log
   (cd $BENCH && exec setsid env "${ENVS[@]}" ./launch_server_vllm_like.sh > $LOG 2>&1) &
   SPID=$!

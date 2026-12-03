@@ -12,7 +12,7 @@ import sys
 
 D = os.path.dirname(os.path.abspath(__file__))
 labels = [int(json.loads(l)["answer"].split("####")[-1].strip().replace(",", ""))
-          for l in open(os.path.join(D, "data/gsm8k_test.jsonl"))]
+          for l in open(os.environ.get("GSM8K_DATA", "/root/workspace/fp8_gemm_tune/acc/data/gsm8k_test.jsonl"))]
 
 
 def answer_value(s):

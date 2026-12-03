@@ -6,27 +6,38 @@
 - kernel 要求 BLOCK_SIZE_K 整除 32 且 HIP 无 split-K：decode M=8 时 N=1792 只有 56 个 workgroup，各串行 160 次 K 循环。
 - 激活量化 kernel 每个程序只处理 1 个 32 元素 group，prefill 时被调度开销主导。
 
-## 改动（本分支第 1 个提交）
+## 改动（相对 `a512ebfa26`）
 | 改动 | 默认 | 说明 |
 |---|---|---|
 | 6 个调参 JSON（block_shape=[32, 32]） | 生效 | decode M≤48 部分形状选 split-K 配置 |
 | `gemm/fp8_kernel.py`：HIP（非 gfx1250）允许 split-K kernel | 生效 | 仅配置含 SPLIT_K>1 时触发，原有 JSON 无该字段，不影响其他模型 |
 | `quantization/fp8_kernel.py`：多 group 量化 kernel | 生效 | 与原 kernel 逐位一致；`SGLANG_OPT_HIP_MULTI_GROUP_QUANT=0` 关闭 |
-| `fp8.py`：BF16 权重缓存扩展到 fnuz GPU | **需开启** `SGLANG_OPT_HIP_BLOCK_FP8_BF16=1` | M≥64 走 BF16 hipBLASLt；额外占一份 BF16 权重显存 |
+| `fp8.py`：BF16 权重缓存扩展到 fnuz GPU | **需开启** `SGLANG_OPT_HIP_BLOCK_FP8_BF16=1` | M≥64 走 BF16 hipBLASLt；额外占一份 BF16 权重显存；开启时拒绝在线更新权重，报错提示对应的 HIP 变量 |
 
 ## 结果（单卡，HIP Graph 计时，含激活量化；`logs/verify_before_after.log`）
 decode M=8：1792x5120 83.5→9.9 µs，576x5120 83.6→8.3，25600x6144 175.5→53.8，4096x1280 23.9→8.3，5120x1024 20.9→9.2，5120x288 9.5→5.5。
 prefill M=8192（开 BF16 缓存）：6.2–7.6x（5120x288 为 3.5x）。全部形状正确性校验通过（相对误差 ~3e-3，为 BF16 输出舍入）。
 
-## 复现
+## 目录约定与运行
+| 目录 | 用途 |
+|---|---|
+| 开发 worktree（如 `/root/workspace/sglang_fp8_dev`，检出本分支） | 唯一修改、提交的地方（代码与本目录脚本）；A/B 脚本从这里运行 |
+| `/opt/sglang`（源码安装，运行用） | 只由 A/B 脚本切换版本（`git checkout --detach`）：base=`a512ebfa26`，opt=本分支 |
+| `/root/workspace/fp8_gemm_tune`（`OUT_ROOT`） | 测试输出与数据（服务日志、结果、GSM8K 数据集），不进 git |
+
+A/B 脚本会切换 `/opt/sglang` 的版本，而 `a512ebfa26` 中没有本目录，因此**不能在 `/opt/sglang` 里运行这些脚本**；`/opt/sglang` 有未提交改动时脚本拒绝运行，结束或中断后切回本分支。
+
 ```bash
 bash run_all.sh                                  # 调参（8 卡约 8 分钟），写 results/
 python3 -I gen_configs.py results configs        # 生成 JSON，复制到 python/sglang/kernels/ops/gemm/configs/
 python3 -I verify_sglang_path.py; python3 -I verify_quant.py   # 单卡正确性 + 前后对比
+VARIANTS="base opt opt_bf16" N=32 bash e2e_ab.sh # 端到端性能 A/B（约 1 小时）→ $OUT_ROOT/e2e/<时间>/
+bash acc/acc_ab.sh                               # 精度 A/B（每变体约 20 分钟）→ $OUT_ROOT/acc/runs/<时间>/
+GSM_ONLY=1 GSM_REPEATS=3 bash acc/acc_ab.sh      # 只重复 GSM8K，估计运行间波动
 ```
-- 代码改动即本分支第 1 个提交（基于 `a512ebfa26`，该提交位于 AFDEAPAC/sglang 的 `dsv4.1-flash-ptpc-20261116` 分支）。
-- `e2e_ab.sh`、`run_matrix_e2e.sh`、`acc/acc_ab.sh`、`acc/logprob_probe.py` 依赖容器内路径：`/root/workspace/bench`
-  （服务启动脚本 `launch_server_vllm_like.sh`、`sanity.sh`、压测数据集，**未包含在本仓库**）、`/opt/sglang`、`/models/DeepSeek-V4.1-Flash`。
+- 基础提交 `a512ebfa26` 位于 AFDEAPAC/sglang 的 `dsv4.1-flash-ptpc-20261116` 分支；A/B 的 base 按提交号检出，不随该分支移动。
+- 依赖容器内路径：`/root/workspace/bench`（服务启动脚本 `launch_server_vllm_like.sh`、`sanity.sh`、压测数据集，**未包含在本仓库**）、
+  `/opt/sglang`、`/models/DeepSeek-V4.1-Flash`、`$GSM8K_DATA`（默认 `$OUT_ROOT/acc/data/gsm8k_test.jsonl`，来自 openai/grade-school-math）。
 - `results/`：调参原始结果、`e2e_summary.json`（端到端指标）、`acc_summary.json`、`logprob_compare.md`、`gsm8k_flips.md`；
   `logs/`：调参与单卡校验表格。服务日志、trace、原始 probe/GSM8K 输出未上传。
 - 环境变量 `SGLANG_OPT_HIP_MULTI_GROUP_QUANT` 在实测时名为 `SGLANG_HIP_MULTI_GROUP_QUANT`，按 env-var 规范（第二段需为动词类别）改名，行为不变。

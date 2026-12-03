@@ -17,7 +17,7 @@ BENCH = "/root/workspace/bench/data"
 
 def prompts():
     out = []
-    for i, l in enumerate(open(os.path.join(D, "data/gsm8k_test.jsonl"))):
+    for i, l in enumerate(open(os.environ.get("GSM8K_DATA", "/root/workspace/fp8_gemm_tune/acc/data/gsm8k_test.jsonl"))):
         if i >= 48:
             break
         q = json.loads(l)["question"]
